@@ -150,9 +150,17 @@ class Directory:
         """
         # Guard against path traversal (e.g. "../../secret") escaping the EPUB directory.
         base_path = os.path.realpath(self.directory_path)
-        full_path = os.path.realpath(os.path.join(base_path, subname))
+        try:
+            full_path = os.path.realpath(os.path.join(base_path, subname))
+            escapes = os.path.commonpath([base_path, full_path]) != base_path
+        except ValueError:
+            # e.g. an embedded null byte (from a URL-decoded "%00" in the
+            # href) or, on Windows, a path on a different drive. These are
+            # invalid paths, so report them like other unreadable files
+            # instead of leaking ValueError from the path helpers.
+            raise OSError(f"Invalid path: {subname!r}") from None
 
-        if os.path.commonpath([base_path, full_path]) != base_path:
+        if escapes:
             raise OSError(f"Invalid path, escapes the source directory: {subname!r}")
 
         with open(full_path, "rb") as fp:
