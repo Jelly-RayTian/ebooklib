@@ -3,6 +3,16 @@ EbookLib Changelog
 All notable changes to this project will be documented in this file.
 
 
+Unreleased
+----------
+
+Fixed
+~~~~~
+* Directory.read() now raises OSError, as documented, for invalid paths such as a manifest
+  href containing an embedded null byte (from a URL-decoded "%00") or, on Windows, a path
+  on a different drive, instead of leaking ValueError from os.path.realpath()/commonpath()
+
+
 Version 0.21 (2026-11-01)
 -------------------------
 
