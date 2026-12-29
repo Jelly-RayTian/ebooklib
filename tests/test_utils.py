@@ -129,3 +129,12 @@ class TestDirectory:
 
         with pytest.raises(OSError, match="escapes the source directory"):
             directory.read(os.path.join(os.sep, "etc", "passwd"))
+
+    def test_read_rejects_embedded_null_byte(self, tmp_path):
+        # A manifest href such as "chapter%00.xhtml" is URL-decoded before
+        # it reaches Directory.read(); it must raise the documented OSError
+        # rather than ValueError from os.path.realpath().
+        directory = utils.Directory(str(tmp_path))
+
+        with pytest.raises(OSError, match="Invalid path"):
+            directory.read("chapter\x00.xhtml")
